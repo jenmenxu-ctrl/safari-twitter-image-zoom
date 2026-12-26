@@ -1,0 +1,139 @@
+/* 推特滚轮看图 - 悬浮缩放舞台与极简磨砂 HUD 样式 */
+
+#txz-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: rgba(8, 10, 14, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+}
+
+#txz-stage.txz-open {
+  opacity: 1;
+}
+
+#txz-stage-img {
+  position: fixed;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  cursor: grab;
+  max-width: none !important;
+  max-height: none !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 6px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  pointer-events: auto;
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+#txz-stage-img.txz-dragging {
+  cursor: grabbing;
+}
+
+#txz-stage-img.txz-smooth {
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#txz-hud {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(20, 22, 27, 0.82);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  color: #f5f6f8;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  z-index: 2147483647;
+  opacity: 0.96;
+  transition: opacity 0.25s ease, transform 0.2s ease;
+}
+
+#txz-hud.txz-idle {
+  opacity: 0.34;
+}
+
+#txz-hud:hover {
+  opacity: 1 !important;
+}
+
+.txz-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(245, 246, 248, 0.9);
+  height: 26px;
+  min-width: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.txz-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.txz-btn:active {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.txz-pct {
+  min-width: 48px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 0 6px;
+  cursor: pointer;
+}
+
+.txz-sep {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 0 3px;
+}
+
+.txz-badge {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.txz-badge.txz-orig-ready {
+  color: #6ee7b7;
+}

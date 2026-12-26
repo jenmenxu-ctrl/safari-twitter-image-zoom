@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>推特滚轮看图 - 本地模拟验收页面</title>
+  <link rel="stylesheet" href="../extension/content.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0f1419;
+      color: #e7e9ea;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    }
+    .topbar {
+      padding: 12px 24px;
+      border-bottom: 1px solid #2f3336;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .layout {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .card {
+      background: #16181c;
+      border: 1px solid #2f3336;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: #8b98a5;
+      font-weight: 500;
+    }
+    /* 模拟 X.com Lightbox 弹窗结构（含 RNW background-image + opacity:0 img 以及右侧评论区） */
+    .mock-modal {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      height: 380px;
+      border: 1px solid #2f3336;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+    }
+    .swipe-area {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .tweet-photo-box {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .rnw-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+    }
+    .rnw-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+    }
+    .reply-sidebar {
+      background: #0f1419;
+      border-left: 1px solid #2f3336;
+      padding: 12px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .reply-sidebar article {
+      padding: 10px 0;
+      border-bottom: 1px solid #2f3336;
+    }
+    /* 模拟信息流图片 */
+    .feed-scroll {
+      height: 380px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+    .feed-photo {
+      width: 100%;
+      height: 240px;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .feed-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  </style>
+  <script>
+    // 测试夹具内模拟 WebExtension storage API
+    window.__txzMockStorage = {
+      enabled: true,
+      directFeedZoom: false,
+      invertWheel: false,
+      loadOrig: true,
+      sensitivity: 1.0
+    };
+    window.__txzStorageListeners = [];
+    window.browser = {
+      storage: {
+        local: {
+          get(defaults, cb) {
+            const res = Object.assign({}, defaults, window.__txzMockStorage);
+            if (typeof cb === "function") cb(res);
+            return Promise.resolve(res);
+          },
+          set(patch) {
+            const changes = {};
+            for (const k of Object.keys(patch)) {
+              changes[k] = { oldValue: window.__txzMockStorage[k], newValue: patch[k] };
+              window.__txzMockStorage[k] = patch[k];
+            }
+            for (const fn of window.__txzStorageListeners) {
+              fn(changes, "local");
+            }
+            return Promise.resolve();
+          }
+        },
+        onChanged: {
+          addListener(fn) {
+            window.__txzStorageListeners.push(fn);
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body>
+  <div class="topbar">
+    <div>推特滚轮看图 · 本地真实 DOM 交互测试</div>
+    <div id="test-status">等待执行交互验证…</div>
+  </div>
+  <div class="layout">
+    <section class="card">
+      <h2>1. 大图预览弹窗模拟（含透明 img + background-image + 右侧评论栏）</h2>
+      <div class="mock-modal" aria-modal="true" role="dialog">
+        <div class="swipe-area" data-testid="swipe-to-dismiss">
+          <div class="tweet-photo-box" data-testid="tweetPhoto" id="lightbox-photo">
+            <div class="rnw-bg" id="lightbox-bg" style="background-image: url('./sample.png');"></div>
+            <img class="rnw-img" id="lightbox-img" src="./sample.png" alt="示例推文大图">
+          </div>
+        </div>
+        <aside class="reply-sidebar" id="reply-sidebar">
+          <article>评论 1：右侧评论区滚动不应该被图片缩放劫持。</article>
+          <article>评论 2：测试滚轮正常滚动评论。</article>
+          <article>评论 3：测试滚轮正常滚动评论。</article>
+          <article>评论 4：测试滚轮正常滚动评论。</article>
+          <article>评论 5：测试滚轮正常滚动评论。</article>
+          <article>评论 6：测试滚轮正常滚动评论。</article>
+          <article>评论 7：测试滚轮正常滚动评论。</article>
+          <article>评论 8：测试滚轮正常滚动评论。</article>
+          <article>评论 9：测试滚轮正常滚动评论。</article>
+          <article>评论 10：测试滚轮正常滚动评论。</article>
+        </aside>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. 信息流模式模拟（默认按住 Option + 滚轮触发，开启开关可裸滚）</h2>
+      <div class="feed-scroll" id="feed-scroll">
+        <div class="feed-photo" data-testid="tweetPhoto" id="feed-photo">
+          <img id="feed-img" src="./sample.png" alt="信息流图片">
+        </div>
+        <p style="color:#8b98a5;font-size:13px;line-height:1.7;">
+          向下滚动占位文字 1<br>向下滚动占位文字 2<br>向下滚动占位文字 3<br>
+          向下滚动占位文字 4<br>向下滚动占位文字 5<br>向下滚动占位文字 6<br>
+          向下滚动占位文字 7<br>向下滚动占位文字 8<br>向下滚动占位文字 9<br>
+          向下滚动占位文字 10
+        </p>
+      </div>
+    </section>
+  </div>
+  <script src="../extension/content.js"></script>
+</body>
+</html>
